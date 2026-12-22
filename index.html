@@ -197,9 +197,10 @@ header #wpa:active{background:rgba(255,255,255,.24)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 (function(){
-var KEY='itstrikers-balance-gh-v2';
+var KEY='itstrikers-balance-gh-v3';
 var cats={income:['Players Contribution','Match contributions','Opponent share','Other income'],expense:['Ground fee','Umpire fees','Balls & equipment','Food & refreshments','Other expense']};
-var st={"entries":[],"players":[],"rst1":1};
+var st={"entries": [{"id": 1, "date": "2026-12-07", "type": "income", "cat": "Players Contribution", "player": "Gaurav Umekar", "note": "December Contribution", "amt": 500}, {"id": 2, "date": "2026-12-07", "type": "income", "cat": "Players Contribution", "player": "Vivek Karande", "note": "December Contribution", "amt": 500}, {"id": 3, "date": "2026-12-07", "type": "income", "cat": "Players Contribution", "player": "Rohit Singh", "note": "December Contribution", "amt": 500}, {"id": 4, "date": "2026-12-07", "type": "income", "cat": "Players Contribution", "player": "Achal Mahore", "note": "December Contribution", "amt": 500}, {"id": 5, "date": "2026-12-07", "type": "income", "cat": "Players Contribution", "player": "Swapnil Jikar", "note": "December Contribution", "amt": 500}, {"id": 6, "date": "2026-12-09", "type": "income", "cat": "Players Contribution", "player": "Upendra Dhamankar", "note": "December Contribution", "amt": 500}, {"id": 7, "date": "2026-12-10", "type": "income", "cat": "Players Contribution", "player": "Tejas Dayal", "note": "December Contribution", "amt": 500}, {"id": 8, "date": "2026-12-19", "type": "expense", "cat": "Match Fee", "player": "Tejas Dayal", "note": "IT Strikers vs BTC Ace", "amt": 291}, {"id": 9, "date": "2026-12-19", "type": "expense", "cat": "Match Fee", "player": "Swapnil Jikar", "note": "IT Strikers vs BTC Ace", "amt": 291}, {"id": 10, "date": "2026-12-19", "type": "expense", "cat": "Match Fee", "player": "Gaurav Umekar", "note": "IT Strikers vs BTC Ace", "amt": 291}], "players": ["Achal Mahore", "Aditya Buty", "Ajinkya Prachand", "Akshay Verma", "Gaurav Umekar", "Himanshu Deshpande", "Indrajeet", "Jayesh Vehale", "Jigar Rajkotia", "Kunal Asudani", "Rohit Singh", "Swapnil Jikar", "Tejas Dayal", "Upendra Dhamankar", "Vivek Karande"], "rst1": 1};
+var SEEDSTR=JSON.stringify(st),RESTORE=/[?&]restore=1/.test(location.search);
 try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);if(p&&Array.isArray(p.entries))st=p;}}catch(e){}
 st.entries.forEach(function(e){if(e.id===1&&e.cat==='Match contributions'&&/^Sample/.test(e.note||'')){e.cat='Players Contribution';}});
 st.entries.forEach(function(e){if(e.type==='fee')e.type='expense';});
@@ -254,6 +255,7 @@ function pull(){if(pending||lock.hidden===false)return;
   dbUrl().then(function(u){return fetch(u+'&t='+Date.now(),{cache:'no-store'});})
   .then(function(r){if(r.status===401||r.status===403){authFail('Session expired. Enter the passcode again.');throw 'auth';}if(!r.ok)throw new Error('http');return r.json();})
   .then(function(d){if(pending)return;
+    if(RESTORE){RESTORE=false;if(confirm('Restore the backup data? This replaces everything currently saved.')){st=JSON.parse(SEEDSTR);ready=true;save();render();setSync('Restored');return;}}
     if(d&&d.j){var o=JSON.parse(d.j);
       if(o&&Array.isArray(o.entries)){
         if(JSON.stringify(o)!==JSON.stringify(st)){st=o;if(!Array.isArray(st.players))st.players=[];try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}render();}
